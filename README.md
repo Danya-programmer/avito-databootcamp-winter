@@ -2,7 +2,9 @@
 
 **V9 получила 0,86847 Macro-F1 на закрытом тесте Stepik.** Для каждого диалога нужно вернуть максимальную приемлемую цену из сообщения покупателя в исходной записи. Если такой суммы нет, ответ — `NONE`.
 
-[Запустить самостоятельно · ноутбук V9](kaggle_v9.ipynb) · [Kaggle · исходный запуск DoRA](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384931352) · [EDA](docs/EDA.md) · [Проверка устойчивости](RESULTS_V9.md)
+[Запустить самостоятельно · ноутбук V9](kaggle_v9.ipynb) · [Kaggle · полный запуск V9](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384948728) · [EDA](docs/EDA.md) · [Проверка устойчивости](RESULTS_V9.md)
+
+[Повторное обучение с нуля](RERUN_V9.md) дало 0,888081 Macro-F1 на val. Совпали 3 336 из 3 349 ответов на test. В таблице приведены исходные результаты.
 
 | Выборка | Goods | Realty | Services | Transport | Macro-F1 |
 |---|---:|---:|---:|---:|---:|
