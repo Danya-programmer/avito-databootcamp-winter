@@ -1,0 +1,17 @@
+*.csv
+*.zip
+*.json
+*.pt
+*.log
+__pycache__/
+data/
+catboost_info/
+.env*
+.ipynb_checkpoints/
+
+submission/
+.venv/
+*.safetensors
+*.bin
+*.parquet
+*.jsonl
