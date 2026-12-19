@@ -15,3 +15,10 @@ submission/
 *.bin
 *.parquet
 *.jsonl
+
+# Python packaging and tests
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage

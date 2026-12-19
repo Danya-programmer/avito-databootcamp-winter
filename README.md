@@ -2,9 +2,9 @@
 
 **V9 получила 0,86847 Macro-F1 на закрытом тесте Stepik.** Для каждого диалога нужно вернуть максимальную приемлемую цену из сообщения покупателя в исходной записи. Если такой суммы нет, ответ — `NONE`.
 
-[Запустить самостоятельно · ноутбук V9](kaggle_v9.ipynb) · [Kaggle · полный запуск V9](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384948728) · [EDA](docs/EDA.md) · [Проверка устойчивости](RESULTS_V9.md)
+[Запустить самостоятельно · ноутбук V9](notebooks/kaggle_v9.ipynb) · [Kaggle · полный запуск V9](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384948728) · [EDA](docs/EDA.md) · [Проверка устойчивости](docs/results/RESULTS_V9.md)
 
-[Повторное обучение с нуля](RERUN_V9.md) дало 0,888081 Macro-F1 на val. Совпали 3 336 из 3 349 ответов на test. В таблице приведены исходные результаты.
+[Повторное обучение с нуля](docs/results/RERUN_V9.md) дало 0,888081 Macro-F1 на val. Совпали 3 336 из 3 349 ответов на test. В таблице приведены исходные результаты.
 
 | Выборка | Goods | Realty | Services | Transport | Macro-F1 |
 |---|---:|---:|---:|---:|---:|
@@ -13,9 +13,20 @@
 
 Оценки закрытого теста приведены по ответу Stepik. Категории округлены платформой. На закрытой проверке V9 прибавила 0,00871 к V5. Наибольший прирост в Services (+0,044), при этом Goods потеряла 0,011. Локальная оценка оптимистична, поскольку одни и те же диалоги val использовались для анализа ошибок и выбора моделей.
 
+## Структура проекта
+
+| Каталог | Содержимое |
+|---|---|
+| [src/avito_price](src/avito_price) | Извлечение цен, модели, ансамбль V9, метрики и EDA |
+| [src/avito_price/experiments](src/avito_price/experiments) | Ранние версии ансамбля и эксперименты по категориям |
+| [notebooks](notebooks) | Самодостаточный V9 и [архив отдельных запусков](notebooks/archive) |
+| [scripts](scripts) | Сборка ноутбука из исходников |
+| [docs](docs) | Анализ данных, графики и [отчёты V2–V9](docs/results) |
+| [tests](tests) | Проверки метрики, формата ответов и сборки V9 |
+
 ## Как получить answer.csv
 
-1. Скачайте [kaggle_v9.ipynb](kaggle_v9.ipynb) и импортируйте его в Kaggle. Он содержит исходный код всех этапов. Подключите исходные файлы задания одним приватным датасетом — ZIP или каталог с `train.csv`, `val.csv`, `test.csv`.
+1. Скачайте [kaggle_v9.ipynb](notebooks/kaggle_v9.ipynb) и импортируйте его в Kaggle. Он содержит исходный код всех этапов. Подключите исходные файлы задания одним приватным датасетом — ZIP или каталог с `train.csv`, `val.csv`, `test.csv`.
 2. Включите Internet для скачивания весов и GPU на время запуска. Используется стандартный Python-образ Kaggle с PyTorch, Transformers, NumPy, SciPy, scikit-learn и CatBoost. Если подключено несколько датасетов, укажите путь в переменной DATASET.
 3. Выполните Run All. Последняя ячейка создаёт и проверяет `/kaggle/working/answer.csv`. Ожидаются 3 349 строк с двумя полями `chat_id,target_price`, UTF-8, запятая, строковые ID.
 
@@ -23,7 +34,7 @@
 
 ## Почему задача сложнее поиска чисел
 
-![Цены и кандидаты по категориям](docs/eda.png)
+![Цены и кандидаты по категориям](docs/assets/eda.png)
 
 В Services только 47 из 593 диалогов val содержат размеченную цену, а 233 дают несколько вариантов извлечения. Пробег, площадь и чужая цена похожи на бюджет. В Transport положительных примеров 745. При равном весе категорий ошибка в Services сильнее влияет на итог. [Подробный анализ](docs/EDA.md) включает повторы ID, противоречия разметки, длины чатов и покрытие кандидатов.
 
@@ -31,8 +42,8 @@
 
 1. **Извлечение.** Регулярные выражения и шаблоны из train выделяют фрагменты только у покупателя. Например, базовые правила упускали обратный порядок единицы и числа в записи «тысяч 5». Расширение набора подняло покрытие на val с 1 213 до 1 233 правильных цен из 1 264.
 2. **Оценка каждого фрагмента.** CatBoost использует положение суммы, форму записи и символьные TF-IDF признаки контекста через логистическую регрессию. Прогнозы для обучения CatBoost получены на пяти фолдах с группировкой по chat_id. Три трансформера оценивают фрагмент с учётом соседних сообщений. Смешиваются вероятности одинаковых строк.
-3. **Выбор цены.** Максимальная оценка должна достичь порога категории. В Services дополнительно проверяются формулировки бюджета, единицы измерения и завершённые сделки. [Нейросеть](neural_rank.py) сравнивает варианты внутри диалога, включая NONE. В V6 её голос может заменить одну цену другой, сохраняя решение о наличии предложения.
-4. **Разбор спорных случаев.** На 379 отобранных диалогах val и test Qwen выбирает букву из списка фрагментов и NONE. Ответ принимается, если совпадает при двух порядках вариантов и подтверждается отдельной нейросетью. В остальных случаях остаётся V6. Для Goods и Transport используется Qwen с DoRA, для Realty и Services — исходная Qwen. [Финальная сборка](hybrid_v9.py).
+3. **Выбор цены.** Максимальная оценка должна достичь порога категории. В Services дополнительно проверяются формулировки бюджета, единицы измерения и завершённые сделки. [Нейросеть](src/avito_price/neural_rank.py) сравнивает варианты внутри диалога, включая NONE. В V6 её голос может заменить одну цену другой, сохраняя решение о наличии предложения.
+4. **Разбор спорных случаев.** На 379 отобранных диалогах val и test Qwen выбирает букву из списка фрагментов и NONE. Ответ принимается, если совпадает при двух порядках вариантов и подтверждается отдельной нейросетью. В остальных случаях остаётся V6. Для Goods и Transport используется Qwen с DoRA, для Realty и Services — исходная Qwen. [Финальная сборка](src/avito_price/hybrid_v9.py).
 
 | Категория | CatBoost | RuBERT-tiny2 | RuBERT-base | RuRoBERTa-large | Порог | Qwen |
 |---|---:|---:|---:|---:|---:|---|
@@ -44,16 +55,16 @@
 
 | Этап | Изменение и вывод | val | Stepik |
 |---|---|---:|---:|
-| [Базовая модель](candidates.py) | Регулярные выражения, TF-IDF и CatBoost. Расширение границ и настройка порога улучшили 0,81702 до 0,83924 на CPU | 0,83924 | — |
-| [V1](select_model.py) | CatBoost и RuBERT-tiny2 дополнили друг друга. Веса 65/35, порог 0,35 | 0,84914 | 0,84580 |
-| [V2](RESULTS_V2.md) | RuBERT-base отдельно уступил V1, но усилил смесь | 0,86044 | 0,85529 |
-| [V3](RESULTS_V3.md) | Специалист CatBoost для Services получил 0,66667 в категории. Сохранены общие модели, изменены веса Transport | 0,86123 | — |
-| [V4](RESULTS_V4.md) | RuRoBERTa-large с весом 25% дала 0,87221 до правил Services. Правила улучшили val, но не изменили test | 0,88420 | — |
-| [V5](RESULTS_V5.md) | Проверены 54 конфигурации. Свободный подбор переобучался. Ограниченный изменил только Goods | 0,88791 | 0,85976 |
-| [V6](RESULTS_V6.md) | Сеть ранжирования полезна при выборе между суммами. Замена NONE ухудшала качество | 0,89070 | — |
-| [V7](RESULTS_V7.md) | Прямая замена ответом Qwen дала 0,82891. Подтверждение нейросетью уменьшило ошибки | 0,89406 | — |
-| [V8](RESULTS_V8.md) | Дообучение DoRA на 2 304 чатах улучшило Goods и Transport, ухудшило Realty и Services | 0,88735 | — |
-| [V9](RESULTS_V9.md) | Выбор V8 или V7 по категории. Лучший результат среди проверенных вариантов | **0,89627** | **0,86847** |
+| [Базовая модель](src/avito_price/candidates.py) | Регулярные выражения, TF-IDF и CatBoost. Расширение границ и настройка порога улучшили 0,81702 до 0,83924 на CPU | 0,83924 | — |
+| [V1](src/avito_price/experiments/select_model.py) | CatBoost и RuBERT-tiny2 дополнили друг друга. Веса 65/35, порог 0,35 | 0,84914 | 0,84580 |
+| [V2](docs/results/RESULTS_V2.md) | RuBERT-base отдельно уступил V1, но усилил смесь | 0,86044 | 0,85529 |
+| [V3](docs/results/RESULTS_V3.md) | Специалист CatBoost для Services получил 0,66667 в категории. Сохранены общие модели, изменены веса Transport | 0,86123 | — |
+| [V4](docs/results/RESULTS_V4.md) | RuRoBERTa-large с весом 25% дала 0,87221 до правил Services. Правила улучшили val, но не изменили test | 0,88420 | — |
+| [V5](docs/results/RESULTS_V5.md) | Проверены 54 конфигурации. Свободный подбор переобучался. Ограниченный изменил только Goods | 0,88791 | 0,85976 |
+| [V6](docs/results/RESULTS_V6.md) | Сеть ранжирования полезна при выборе между суммами. Замена NONE ухудшала качество | 0,89070 | — |
+| [V7](docs/results/RESULTS_V7.md) | Прямая замена ответом Qwen дала 0,82891. Подтверждение нейросетью уменьшило ошибки | 0,89406 | — |
+| [V8](docs/results/RESULTS_V8.md) | Дообучение DoRA на 2 304 чатах улучшило Goods и Transport, ухудшило Realty и Services | 0,88735 | — |
+| [V9](docs/results/RESULTS_V9.md) | Выбор V8 или V7 по категории. Лучший результат среди проверенных вариантов | **0,89627** | **0,86847** |
 
 В таблице приведены оценки фиксированных конфигураций на всей val. Прочерк означает отсутствие результата закрытой проверки. Отчёты по этапам сохраняют детали эксперимента на момент его проведения.
 
@@ -65,23 +76,24 @@
 
 ## Локальный запуск и материалы
 
-Для EDA и проверки CSV достаточно CPU. В командах `data` можно заменить путём к архиву. Последняя команда требует готовый CSV.
+Для локальной работы используйте Python 3.11+ и отдельное виртуальное окружение. Запускайте команды из корня проекта. Для EDA и проверки CSV достаточно CPU. В командах `data` можно заменить путём к архиву. Последняя команда требует готовый CSV.
 
 ```bash
-python -m pip install -r requirements.txt
-python eda.py data
-python evaluate.py data test answer.csv
+python -m pip install -e .
+python -m unittest discover -s tests -v
+python -m avito_price.eda data
+python -m avito_price.evaluate data test answer.csv
 ```
 
-Для полной сборки из сохранённых оценок установите также PyTorch и положите в рабочий каталог JSON в порядке val, затем test для исходного датасета. Команда `python hybrid_v9.py data` создаст `answer_v9.csv`. Чтобы обновить сводный ноутбук после изменения скриптов, запустите `python build_notebook.py`.
+Для сборки из сохранённых оценок положите в рабочий каталог семь JSON из таблицы ниже в порядке val, затем test для исходного датасета. Команда `python -m avito_price.hybrid_v9 data` создаст `answer_v9.csv`. Для локального обучения нейросетей дополнительно установите PyTorch и Transformers через `python -m pip install -e ".[train]"`. Чтобы обновить сводный ноутбук после изменения скриптов, запустите `python scripts/build_notebook.py`.
 
 | Этап | Код | Запуск Kaggle | Артефакты |
 |---|---|---|---|
-| CatBoost и tiny2 | [Ноутбук](kaggle_avito.ipynb) | [Версия 1](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384706599) | expanded.json, transformer.json |
-| RuBERT-base | [Ноутбук](kaggle_base.ipynb) | [Версия 2](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384718953) | strong.json |
-| RuRoBERTa-large | [Ноутбук](kaggle_large.ipynb) | [Версия 3](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384729410) | large.json |
-| Ранжирование | [Скрипт](neural_rank.py) | CPU, PyTorch 2.14.0 | neural.json |
-| Qwen2.5-3B-Instruct | [Ноутбук](kaggle_llm.ipynb) | [Версия 4](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384922079) | llm.json |
-| Qwen с DoRA | [Ноутбук](kaggle_dora.ipynb) | [Версия 5](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384931352) | dora.json, dora.pt |
+| CatBoost и tiny2 | [Ноутбук](notebooks/archive/kaggle_avito.ipynb) | [Версия 1](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384706599) | expanded.json, transformer.json |
+| RuBERT-base | [Ноутбук](notebooks/archive/kaggle_base.ipynb) | [Версия 2](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384718953) | strong.json |
+| RuRoBERTa-large | [Ноутбук](notebooks/archive/kaggle_large.ipynb) | [Версия 3](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384729410) | large.json |
+| Ранжирование | [Скрипт](src/avito_price/neural_rank.py) | CPU, PyTorch 2.14.0 | neural.json |
+| Qwen2.5-3B-Instruct | [Ноутбук](notebooks/archive/kaggle_llm.ipynb) | [Версия 4](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384922079) | llm.json |
+| Qwen с DoRA | [Ноутбук](notebooks/archive/kaggle_dora.ipynb) | [Версия 5](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384931352) | dora.json, dora.pt |
 
 Исторические ноутбуки Qwen содержат индексы спорных строк исходного прогона. Для нового обучения используйте сводный ноутбук, который пересчитывает индексы автоматически.
