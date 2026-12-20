@@ -1,6 +1,6 @@
 # RuRoBERTa-large и извлечение цен в Services
 
-[Запуск Kaggle](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384729410) на Tesla T4. Модель [ai-forever/ruRoberta-large](https://huggingface.co/ai-forever/ruRoberta-large). Обучены верхние 12 слоёв и классификатор на 32 728 кандидатах из train.csv. Эмбеддинги и нижние 12 слоёв заморожены. Три эпохи, batch 24, AdamW, начальная скорость 1.5e-5, группировка по длине. Loss на обучении 0.20941, 0.15294, 0.12576. Сохранены вероятности кандидатов, веса дообученной сети не экспортировались.
+[Ноутбук RuRoBERTa-large](../../notebooks/archive/kaggle_large.ipynb) запускался на Tesla T4. Модель [ai-forever/ruRoberta-large](https://huggingface.co/ai-forever/ruRoberta-large). Обучены верхние 12 слоёв и классификатор на 32 728 кандидатах из train.csv. Эмбеддинги и нижние 12 слоёв заморожены. Три эпохи, batch 24, AdamW, начальная скорость 1.5e-5, группировка по длине. Loss на обучении 0.20941, 0.15294, 0.12576. Сохранены вероятности кандидатов, веса дообученной сети не экспортировались.
 
 | Вариант на val.csv | Goods | Realty | Services | Transport | Macro F1 |
 |---|---:|---:|---:|---:|---:|

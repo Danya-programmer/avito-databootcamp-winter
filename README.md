@@ -2,7 +2,7 @@
 
 **V9 получила 0,86847 Macro-F1 на закрытом тесте Stepik.** Для каждого диалога нужно вернуть максимальную приемлемую цену из сообщения покупателя в исходной записи. Если такой суммы нет, ответ — `NONE`.
 
-[Запустить самостоятельно · ноутбук V9](notebooks/kaggle_v9.ipynb) · [Kaggle · полный запуск V9](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384948728) · [EDA](docs/EDA.md) · [Проверка устойчивости](docs/results/RESULTS_V9.md)
+[Запустить самостоятельно · ноутбук V9](notebooks/kaggle_v9.ipynb) · [EDA](docs/EDA.md) · [Проверка устойчивости](docs/results/RESULTS_V9.md)
 
 [Повторное обучение с нуля](docs/results/RERUN_V9.md) дало 0,888081 Macro-F1 на val. Совпали 3 336 из 3 349 ответов на test. В таблице приведены исходные результаты.
 
@@ -30,7 +30,7 @@
 2. Включите Internet для скачивания весов и GPU на время запуска. Используется стандартный Python-образ Kaggle с PyTorch, Transformers, NumPy, SciPy, scikit-learn и CatBoost. Если подключено несколько датасетов, укажите путь в переменной DATASET.
 3. Выполните Run All. Последняя ячейка создаёт и проверяет `/kaggle/working/answer.csv`. Ожидаются 3 349 строк с двумя полями `chat_id,target_price`, UTF-8, запятая, строковые ID.
 
-Оригинальные эксперименты выполнялись отдельными запусками Kaggle и локально. Сводный ноутбук собран после сдачи. Он заново обучает модели и определяет спорные диалоги по новым прогнозам. Из-за окружения и недетерминированных операций GPU метрики могут немного отличаться. Ноутбуки Kaggle приватные, их копии доступны в этом репозитории. Данные и готовые ответы исключены из Git.
+Оригинальные эксперименты выполнялись отдельными запусками Kaggle и локально. Сводный ноутбук собран после сдачи. Он заново обучает модели и определяет спорные диалоги по новым прогнозам. Из-за окружения и недетерминированных операций GPU метрики могут немного отличаться. Доступ к аккаунту автора в Kaggle не требуется. Скачайте ноутбук из этого репозитория и подключите свои исходные файлы задания. Данные и готовые ответы исключены из Git.
 
 ## Почему задача сложнее поиска чисел
 
@@ -85,15 +85,15 @@ python -m avito_price.eda data
 python -m avito_price.evaluate data test answer.csv
 ```
 
-Для сборки из сохранённых оценок положите в рабочий каталог семь JSON из таблицы ниже в порядке val, затем test для исходного датасета. Команда `python -m avito_price.hybrid_v9 data` создаст `answer_v9.csv`. Для локального обучения нейросетей дополнительно установите PyTorch и Transformers через `python -m pip install -e ".[train]"`. Чтобы обновить сводный ноутбук после изменения скриптов, запустите `python scripts/build_notebook.py`.
+Для сборки без повторного обучения скопируйте в корень проекта семь JSON из раздела Output одного полного запуска V9. Имена файлов указаны в таблице ниже. Сохраните исходный порядок строк val и test. Индексы спорных диалогов зависят от прогнозов конкретного запуска. Команда `python -m avito_price.hybrid_v9 data` создаст `answer_v9.csv`. Для локального обучения нейросетей дополнительно установите PyTorch и Transformers через `python -m pip install -e ".[train]"`. Чтобы обновить сводный ноутбук после изменения скриптов, запустите `python scripts/build_notebook.py`.
 
 | Этап | Код | Запуск Kaggle | Артефакты |
 |---|---|---|---|
-| CatBoost и tiny2 | [Ноутбук](notebooks/archive/kaggle_avito.ipynb) | [Версия 1](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384706599) | expanded.json, transformer.json |
-| RuBERT-base | [Ноутбук](notebooks/archive/kaggle_base.ipynb) | [Версия 2](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384718953) | strong.json |
-| RuRoBERTa-large | [Ноутбук](notebooks/archive/kaggle_large.ipynb) | [Версия 3](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384729410) | large.json |
+| CatBoost и tiny2 | [Ноутбук](notebooks/archive/kaggle_avito.ipynb) | Версия 1 | expanded.json, transformer.json |
+| RuBERT-base | [Ноутбук](notebooks/archive/kaggle_base.ipynb) | Версия 2 | strong.json |
+| RuRoBERTa-large | [Ноутбук](notebooks/archive/kaggle_large.ipynb) | Версия 3 | large.json |
 | Ранжирование | [Скрипт](src/avito_price/neural_rank.py) | CPU, PyTorch 2.14.0 | neural.json |
-| Qwen2.5-3B-Instruct | [Ноутбук](notebooks/archive/kaggle_llm.ipynb) | [Версия 4](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384922079) | llm.json |
-| Qwen с DoRA | [Ноутбук](notebooks/archive/kaggle_dora.ipynb) | [Версия 5](https://www.kaggle.com/code/danbrag/notebookb6ff26a6b5?scriptVersionId=384931352) | dora.json, dora.pt |
+| Qwen2.5-3B-Instruct | [Ноутбук](notebooks/archive/kaggle_llm.ipynb) | Версия 4 | llm.json |
+| Qwen с DoRA | [Ноутбук](notebooks/archive/kaggle_dora.ipynb) | Версия 5 | dora.json, dora.pt |
 
 Исторические ноутбуки Qwen содержат индексы спорных строк исходного прогона. Для нового обучения используйте сводный ноутбук, который пересчитывает индексы автоматически.
